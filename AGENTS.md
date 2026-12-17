@@ -245,6 +245,10 @@ Testes: `cd backend && go test ./...` (o pacote `convert` tem testes com a plani
 3. Se as portas 80/443 estiverem livres, o script sobe o **Caddy** (perfil `caddy`), que emite o certificado sozinho.
    Se já houver Nginx nelas, o script sobe só db + app em `127.0.0.1:8080`; use `deploy/nginx-newlife.conf` + `certbot --nginx`.
 4. Atualizar: `bash /opt/tiiv_sheets/deploy/deploy.sh` (faz `git pull` e rebuild).
+
+> **Servidor atual (177.72.80.11):** as portas 80/443 são do **Traefik** já existente. A rota de
+> `newlife.tiiv.com.br` (com certificado Let's Encrypt) está em `/opt/tiiv_sheets/deploy/docker-compose.override.yml`,
+> que existe **só no servidor**. Não apague esse arquivo, senão o site sai do ar no próximo deploy.
 5. Backup: `docker compose exec db pg_dump -U tiiv tiiv > backup.sql`.
 
 ---
