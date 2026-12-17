@@ -119,7 +119,7 @@ NewLife_Aniversario_16-12-2026_2.csv   ← segunda conversão do mesmo tipo e da
 │   │   ├── store/            ← PostgreSQL (pgx) + migrations SQL
 │   │   ├── auth/             ← login por senha única + cookie assinado (HMAC)
 │   │   └── api/              ← handlers HTTP
-│   └── web/dist/             ← build do frontend (gerado no Docker; não versionar)
+│   └── web/                  ← pacote Go que embute web/dist (build do frontend, gerado no Docker)
 ├── frontend/                 ← React + Vite + TypeScript
 │   └── src/
 │       ├── pages/            ← Converter, Historico, Editor, Login
@@ -127,8 +127,10 @@ NewLife_Aniversario_16-12-2026_2.csv   ← segunda conversão do mesmo tipo e da
 │       ├── api.ts            ← cliente HTTP
 │       └── styles/           ← tema Art Déco
 ├── deploy/
-│   ├── docker-compose.yml
+│   ├── docker-compose.yml    ← db + app (+ caddy no perfil "caddy")
 │   ├── Caddyfile
+│   ├── deploy.sh             ← cria .env com senhas aleatórias e sobe tudo
+│   ├── nginx-newlife.conf    ← alternativa se o servidor já usa Nginx
 │   └── .env.example
 └── Dockerfile                ← multi-stage: node build → go build → imagem final
 ```
@@ -167,6 +169,7 @@ Migrations versionadas em `backend/internal/store/migrations/*.sql`, aplicadas n
 | PUT    | `/api/conversions/{id}`               | `{file_name?, rows?}` salva edição                     |
 | DELETE | `/api/conversions/{id}`               | remove                                                 |
 | GET    | `/api/conversions/{id}/download`      | CSV com `Content-Disposition` = nome padronizado       |
+| GET    | `/api/conversions/zip?ids=1,2,3`      | vários CSVs num `.zip` (`NewLife_Lote_<data>_<hora>.zip`) |
 | POST   | `/api/conversions/import`             | importa um CSV avulso para editar (`kind=avulso`)       |
 | GET    | `/healthz`                            | liveness                                               |
 
@@ -237,13 +240,11 @@ Testes: `cd backend && go test ./...` (o pacote `convert` tem testes com a plani
 2. No servidor (Docker + Compose instalados):
    ```bash
    git clone https://github.com/brunoavila55/tiiv_sheets /opt/tiiv_sheets
-   cd /opt/tiiv_sheets/deploy && cp .env.example .env   # preencher senhas
-   docker compose up -d --build
+   bash /opt/tiiv_sheets/deploy/deploy.sh   # 1ª vez: cria deploy/.env e mostra a senha do app
    ```
-3. Caddy emite o certificado sozinho (portas 80/443 abertas).
-   Se o servidor já tiver Nginx/Caddy nas portas 80/443, usar `docker-compose.override` sem o Caddy e
-   apontar o proxy existente para `127.0.0.1:8080`.
-4. Atualizar: `git pull && docker compose up -d --build`.
+3. Se as portas 80/443 estiverem livres, o script sobe o **Caddy** (perfil `caddy`), que emite o certificado sozinho.
+   Se já houver Nginx nelas, o script sobe só db + app em `127.0.0.1:8080`; use `deploy/nginx-newlife.conf` + `certbot --nginx`.
+4. Atualizar: `bash /opt/tiiv_sheets/deploy/deploy.sh` (faz `git pull` e rebuild).
 5. Backup: `docker compose exec db pg_dump -U tiiv tiiv > backup.sql`.
 
 ---
