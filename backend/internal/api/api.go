@@ -192,13 +192,9 @@ func (a *API) convertOne(r *http.Request, name string, read func() ([]byte, erro
 	if ref.IsZero() {
 		ref = now
 	}
-	// Aniversário: o template usa {{customer_name}} → valor vai em "Parâmetro 1".
-	rows := res.Rows
-	csvData := convert.WriteCSV(rows)
-	if kind == "aniversario" {
-		rows = convert.AsParam(rows)
-		csvData = convert.WriteCSVParam(rows)
-	}
+	// Templates de aniversário e de satisfação (ativação) recebem o valor em "Parâmetro 1".
+	rows := convert.AsParam(res.Rows)
+	csvData := convert.WriteCSVParam(rows)
 	c := &store.Conversion{
 		Kind: kind, SourceName: filepath.Base(name), ReferenceDate: ref.Format("2006-01-02"),
 		ExtraField: string(extra), RowCount: len(rows), Skipped: res.Skipped,

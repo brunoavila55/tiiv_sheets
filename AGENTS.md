@@ -55,14 +55,12 @@ Número de telefone;Dados extras\r\n
 5554997064089;Alisson\r\n
 ```
 
-**Aniversário** (template com `{{customer_name}}`) usa 3 colunas — o nome vai em **Parâmetro 1** e "Dados extras" fica vazio:
+**Aniversário e Ativação** (templates de aniversário e de satisfação) usam 3 colunas — o valor escolhido (padrão: primeiro nome) vai em **Parâmetro 1** e "Dados extras" fica vazio:
 
 ```
 Número de telefone;Dados extras;Parâmetro 1\r\n
 5554997064089;;Alisson\r\n
 ```
-
-**Ativação** continua com 2 colunas (até o template dela ser confirmado).
 
 - Separador `;`, UTF-8 **sem BOM**, quebra de linha `CRLF` — idêntico ao `model.csv` recebido.
 - **Número de telefone**: só dígitos, formato E.164 sem `+` → `55` + DDD + número (12 ou 13 dígitos).
