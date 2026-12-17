@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, download, formatDate, formatDateTime, KIND_LABEL, normalizePhone, PHONE_RE, type Conversion } from '../api'
+import { ArrowLeft, CopyMinus, Download, Plus, Save, Search, Trash2, Wand2 } from 'lucide-react'
 import { DropZone } from '../components/DropZone'
-import { PageTitle, Panel } from '../components/Deco'
+import { PageTitle, Panel } from '../components/UI'
 import { useToast } from '../components/Toast'
 
 const PAGE = 100
@@ -46,7 +47,7 @@ function EditorHome() {
 
   return (
     <>
-      <PageTitle kicker="Ferramenta" title="Editor de CSV">
+      <PageTitle title="Editor de CSV">
         Ajuste contatos antes de enviar: corrija telefones, remova linhas, troque nomes.
       </PageTitle>
       <div className="steps">
@@ -222,7 +223,7 @@ function EditorGrid({ id }: { id: number }) {
   return (
     <>
       <div className="editor-head">
-        <Link to="/editor" className="back">← Editor</Link>
+        <Link to="/editor" className="back" aria-label="Voltar"><ArrowLeft size={18} /></Link>
         <div className="name-edit">
           <input value={name} onChange={(e) => { setName(e.target.value); setDirty(true) }} aria-label="Nome do arquivo" />
           <span>.csv</span>
@@ -233,20 +234,20 @@ function EditorGrid({ id }: { id: number }) {
           {dirty ? <span className="unsaved">● alterações não salvas</span> : <span className="saved">salvo {formatDateTime(conv.updated_at)}</span>}
         </div>
         <div className="eh-actions">
-          <button className="btn btn-primary btn-sm" disabled={saving} onClick={() => void save()}>{saving ? 'Salvando…' : 'Salvar'}</button>
-          <button className="btn btn-gold btn-sm" onClick={() => void saveAndDownload()}>Baixar CSV</button>
+          <button className="btn btn-primary btn-sm" disabled={saving} onClick={() => void save()}><Save size={15} /> {saving ? 'Salvando…' : 'Salvar'}</button>
+          <button className="btn btn-dark btn-sm" onClick={() => void saveAndDownload()}><Download size={15} /> Baixar CSV</button>
         </div>
       </div>
 
       <Panel className="editor-panel">
         <div className="toolbar">
-          <input className="search" placeholder="Buscar…" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0) }} />
+          <div className="search-box sm"><Search size={16} /><input className="search" placeholder="Buscar…" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0) }} /></div>
           <label className="check-label"><input type="checkbox" checked={onlyInvalid} onChange={(e) => { setOnlyInvalid(e.target.checked); setPage(0) }} /> Só problemas</label>
           <span className="tb-sep" />
-          <button className="btn btn-outline btn-sm" onClick={addRow}>+ Linha</button>
-          <button className="btn btn-outline btn-sm" disabled={!checked.size} onClick={removeChecked}>Remover ({checked.size})</button>
-          {phoneCol >= 0 && <button className="btn btn-outline btn-sm" onClick={fixPhones}>Corrigir telefones</button>}
-          {phoneCol >= 0 && <button className="btn btn-outline btn-sm" disabled={!dupKeys.size} onClick={dedupe}>Remover duplicados</button>}
+          <button className="btn btn-ghost btn-sm" onClick={addRow}><Plus size={15} /> Linha</button>
+          <button className="btn btn-ghost btn-sm" disabled={!checked.size} onClick={removeChecked}><Trash2 size={15} /> Remover ({checked.size})</button>
+          {phoneCol >= 0 && <button className="btn btn-ghost btn-sm" onClick={fixPhones}><Wand2 size={15} /> Corrigir telefones</button>}
+          {phoneCol >= 0 && <button className="btn btn-ghost btn-sm" disabled={!dupKeys.size} onClick={dedupe}><CopyMinus size={15} /> Remover duplicados</button>}
         </div>
 
         <div className="stats-bar">
@@ -301,9 +302,9 @@ function EditorGrid({ id }: { id: number }) {
 
         {pages > 1 && (
           <div className="pager">
-            <button className="btn btn-outline btn-sm" disabled={cur === 0} onClick={() => setPage(cur - 1)}>‹ Anterior</button>
+            <button className="btn btn-ghost btn-sm" disabled={cur === 0} onClick={() => setPage(cur - 1)}>‹ Anterior</button>
             <span>Página {cur + 1} de {pages}</span>
-            <button className="btn btn-outline btn-sm" disabled={cur >= pages - 1} onClick={() => setPage(cur + 1)}>Próxima ›</button>
+            <button className="btn btn-ghost btn-sm" disabled={cur >= pages - 1} onClick={() => setPage(cur + 1)}>Próxima ›</button>
           </div>
         )}
       </Panel>

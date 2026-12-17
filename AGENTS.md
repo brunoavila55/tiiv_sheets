@@ -123,9 +123,9 @@ NewLife_Aniversario_16-12-2026_2.csv   ← segunda conversão do mesmo tipo e da
 ├── frontend/                 ← React + Vite + TypeScript
 │   └── src/
 │       ├── pages/            ← Converter, Historico, Editor, Login
-│       ├── components/       ← DropZone, DecoFrame, DataGrid, Toast…
+│       ├── components/       ← UI (PageTitle/Panel), DropZone, Modal, Toast
 │       ├── api.ts            ← cliente HTTP
-│       └── styles/           ← tema Art Déco
+│       └── index.css         ← tema (tokens de cor, layout, componentes)
 ├── deploy/
 │   ├── docker-compose.yml    ← db + app (+ caddy no perfil "caddy")
 │   ├── Caddyfile
@@ -183,21 +183,23 @@ Simples de propósito: sem cadastro de usuários.
 
 ---
 
-## 5. Interface — Art Déco New Life
+## 5. Interface — moderna, cores e logo New Life
 
-- **Cor primária**: `#0A24DB` (azul New Life). Derivados: `#06158A` (azul noite), `#3D55FF` (azul claro),
-  `#0B0F2E` (fundo profundo), dourado-champanhe `#D9B46A` para filetes e ornamentos, marfim `#F6F1E4` para cartões.
-- **Tipografia**: `Poiret One` (títulos, caixa alta, espaçamento largo) + `Josefin Sans` (texto) — fontes self-hosted via `@fontsource`.
-- **Ornamentos**: molduras com cantos chanfrados, filetes duplos dourados, raios de sol (sunburst) no cabeçalho,
-  padrão de leque/escamas sutil no fundo, divisores em chevron. Tudo em CSS/SVG (sem imagens pesadas).
-- **Logo**: `frontend/public/logo-newlife.webp` (versão branca) sobre o azul.
-- Layout: cabeçalho azul com logo + navegação (Converter · Histórico · Editor), conteúdo em cartões marfim.
-- Responsivo (funciona no celular), foco visível, contraste AA.
+> Primeira versão foi Art Déco; o usuário pediu **visual moderno** mantendo cores e logo.
+
+- **Cor primária**: `#0A24DB` (azul New Life), variações `#081CB3` (hover) e `#061585` (gradiente),
+  tons claros `#EEF1FF`/`#DDE3FF` para seleção. Fundo `#F4F6FB`, cartões brancos com borda `#E4E8F2`,
+  cantos arredondados (14px) e sombras suaves.
+- **Tipografia**: `Inter` (variable, self-hosted via `@fontsource-variable/inter`).
+- **Ícones**: `lucide-react`.
+- **Layout**: barra lateral azul em gradiente com a logo branca (`frontend/public/logo-newlife.webp`) e navegação;
+  no celular vira barra superior com menu. Login em tela dividida (painel azul com logo + formulário).
+- Responsivo, foco visível, contraste AA.
 
 ### Telas
 
 1. **Login** — cartão central com logo e campo de senha.
-2. **Converter** — dropzone, seletor grande "Aniversário | Ativação" (dois cartões Déco), opção "Dados extras",
+2. **Converter** — dropzone, seletor "Aniversário | Ativação" (cartões com ícone e radio), opção "Dados extras",
    data de referência (auto), botão Converter. Resultado: cartões por arquivo com nome, nº de contatos, ignorados
    (expansível com motivo), botões **Baixar** e **Editar**, e "Baixar todos".
 3. **Histórico** — tabela com busca e filtro por tipo; ações baixar/editar/renomear/excluir.
@@ -257,7 +259,7 @@ Testes: `cd backend && go test ./...` (o pacote `convert` tem testes com a plani
 
 - Código e identificadores em inglês; textos da interface e documentação em português.
 - Go: `gofmt`, sem frameworks pesados (stdlib `net/http` com roteamento do Go 1.22+, `pgx`, `excelize`).
-- React: componentes funcionais + hooks, TypeScript estrito, sem biblioteca de UI (estilo próprio Art Déco).
+- React: componentes funcionais + hooks, TypeScript estrito, sem biblioteca de UI (CSS próprio + ícones lucide).
 - Nunca registrar em log nomes/telefones de clientes.
 - Qualquer mudança no formato de saída deve manter compatibilidade exata com `model.csv` (teste em `convert`).
 

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, download, EXTRA_LABEL, formatDate, formatDateTime, KIND_LABEL, type Conversion } from '../api'
+import { Download, Pencil, Search, TextCursorInput, Trash2 } from 'lucide-react'
 import { Modal } from '../components/Modal'
-import { PageTitle, Panel } from '../components/Deco'
+import { PageTitle, Panel } from '../components/UI'
 import { useToast } from '../components/Toast'
 
 export default function HistoryPage() {
@@ -61,7 +62,7 @@ export default function HistoryPage() {
 
   return (
     <>
-      <PageTitle kicker="Arquivo" title="Histórico">
+      <PageTitle title="Histórico">
         Todas as listas geradas, com nomes padronizados por tipo e data da campanha.
       </PageTitle>
       <Panel
@@ -72,7 +73,7 @@ export default function HistoryPage() {
         )}
         title={
           <div className="filters">
-            <input className="search" placeholder="Buscar por nome do arquivo ou planilha…" value={q} onChange={(e) => setQ(e.target.value)} />
+            <div className="search-box"><Search size={17} /><input className="search" placeholder="Buscar por nome do arquivo ou planilha…" value={q} onChange={(e) => setQ(e.target.value)} /></div>
             <div className="seg" role="group" aria-label="Filtrar por tipo">
               {[['', 'Todos'], ['aniversario', 'Aniversário'], ['ativacao', 'Ativação'], ['avulso', 'Avulso']].map(([v, l]) => (
                 <button key={v} className={kind === v ? 'on' : ''} onClick={() => setKind(v)}>{l}</button>
@@ -117,10 +118,10 @@ export default function HistoryPage() {
                     <td>{EXTRA_LABEL[c.extra_field] ?? c.extra_field}</td>
                     <td className="nowrap">{formatDateTime(c.created_at)}</td>
                     <td className="row-actions">
-                      <button className="icon-btn" title="Baixar" onClick={() => download(api.downloadUrl(c.id))}>Baixar</button>
-                      <Link className="icon-btn" to={`/editor/${c.id}`}>Editar</Link>
-                      <button className="icon-btn" onClick={() => { setRenaming(c); setNewName(c.file_name.replace(/\.csv$/, '')) }}>Renomear</button>
-                      <button className="icon-btn danger" onClick={() => setDeleting(c)}>Excluir</button>
+                      <button className="icon-btn" title="Baixar" aria-label="Baixar" onClick={() => download(api.downloadUrl(c.id))}><Download size={17} /></button>
+                      <Link className="icon-btn" title="Editar" aria-label="Editar" to={`/editor/${c.id}`}><Pencil size={17} /></Link>
+                      <button className="icon-btn" title="Renomear" aria-label="Renomear" onClick={() => { setRenaming(c); setNewName(c.file_name.replace(/\.csv$/, '')) }}><TextCursorInput size={17} /></button>
+                      <button className="icon-btn danger" title="Excluir" aria-label="Excluir" onClick={() => setDeleting(c)}><Trash2 size={17} /></button>
                     </td>
                   </tr>
                 ))}

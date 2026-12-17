@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, download, formatDate, KIND_LABEL, type Extra, type FileResult, type Kind } from '../api'
 import { DropZone } from '../components/DropZone'
-import { Icon, PageTitle, Panel } from '../components/Deco'
+import { CakeSlice, Download, Pencil, Sparkles, Zap } from 'lucide-react'
+import { PageTitle, Panel } from '../components/UI'
 import { useToast } from '../components/Toast'
 
 const EXTRAS: { value: Extra; label: string; hint: string }[] = [
@@ -45,16 +46,16 @@ export default function ConvertPage() {
 
   return (
     <>
-      <PageTitle kicker="Passo a passo" title="Converter planilhas">
+      <PageTitle title="Converter planilhas">
         Envie os relatórios do sistema, escolha o tipo de campanha e receba os arquivos prontos para o chatbot.
       </PageTitle>
 
       <div className="steps">
-        <Panel className="step" title={<><span className="step-num"><span>I</span></span> Planilhas</>} subtitle="Relatório de aniversariantes ou de ativações (.xlsx ou .csv)">
+        <Panel step={1} title="Planilhas" subtitle="Relatório de aniversariantes ou de ativações (.xlsx ou .csv)">
           <DropZone files={files} onChange={setFiles} accept=".xlsx,.csv" hint=".xlsx ou .csv · vários de uma vez" />
         </Panel>
 
-        <Panel className="step" title={<><span className="step-num"><span>II</span></span> Tipo de campanha</>} subtitle="Define o nome do arquivo gerado">
+        <Panel step={2} title="Tipo de campanha" subtitle="Define o nome do arquivo gerado">
           <div className="kind-grid" role="radiogroup" aria-label="Tipo de campanha">
             {(['aniversario', 'ativacao'] as const).map((k) => (
               <button
@@ -64,9 +65,10 @@ export default function ConvertPage() {
                 className={`kind-tile ${kind === k ? 'active' : ''}`}
                 onClick={() => setKind(k)}
               >
-                <span className="kt-icon">{k === 'aniversario' ? Icon.cake : Icon.bolt}</span>
-                <span className="kt-label">{KIND_LABEL[k]}</span>
-                <span className="kt-hint">{k === 'aniversario' ? 'Parabéns ao cliente pelo aniversário' : 'Aniversário de instalação do cliente'}</span>
+                <span className="kt-icon">{k === 'aniversario' ? <CakeSlice size={22} /> : <Zap size={22} />}</span>
+                <span className="kt-text"><span className="kt-label">{KIND_LABEL[k]}</span>
+                <span className="kt-hint">{k === 'aniversario' ? 'Parabéns ao cliente pelo aniversário' : 'Aniversário de instalação do cliente'}</span></span>
+                <span className="kt-radio" aria-hidden="true" />
               </button>
             ))}
           </div>
@@ -93,8 +95,8 @@ export default function ConvertPage() {
       </div>
 
       <div className="cta-row">
-        <button className="btn btn-primary btn-xl" disabled={!ready || busy} onClick={run}>
-          {busy ? 'Convertendo…' : 'Converter'}
+        <button className="btn btn-primary btn-lg" disabled={!ready || busy} onClick={run}>
+          {busy ? 'Convertendo…' : <><Sparkles size={18} /> Converter</>}
         </button>
         {!ready && <span className="cta-hint">{files.length === 0 ? 'Adicione pelo menos uma planilha' : 'Escolha Aniversário ou Ativação'}</span>}
       </div>
@@ -103,7 +105,7 @@ export default function ConvertPage() {
         <Panel
           title="Arquivos gerados"
           subtitle="Já salvos no histórico"
-          actions={okIds.length > 1 && <button className="btn btn-outline" onClick={() => download(api.zipUrl(okIds))}>Baixar todos (.zip)</button>}
+          actions={okIds.length > 1 && <button className="btn btn-outline" onClick={() => download(api.zipUrl(okIds))}><Download size={16} /> Baixar todos (.zip)</button>}
         >
           <div className="results">
             {results.map((r, i) => (
@@ -126,8 +128,8 @@ export default function ConvertPage() {
                       </div>
                     </div>
                     <div className="res-actions">
-                      <button className="btn btn-primary" onClick={() => download(api.downloadUrl(r.conversion!.id))}>Baixar CSV</button>
-                      <Link className="btn btn-outline" to={`/editor/${r.conversion.id}`}>Editar</Link>
+                      <button className="btn btn-primary" onClick={() => download(api.downloadUrl(r.conversion!.id))}><Download size={16} /> Baixar</button>
+                      <Link className="btn btn-outline" to={`/editor/${r.conversion.id}`}><Pencil size={15} /> Editar</Link>
                     </div>
                     {r.preview && r.preview.length > 0 && (
                       <table className="mini-table">

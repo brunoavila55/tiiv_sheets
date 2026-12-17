@@ -18,9 +18,9 @@ export function Modal({ open, title, children, onClose, footer }: {
   if (!open) return null
   return (
     <div className="modal-backdrop" onMouseDown={onClose}>
-      <div className="modal panel" role="dialog" aria-modal="true" aria-label={title} ref={ref} onMouseDown={(e) => e.stopPropagation()}>
-        <span className="corner tl" /><span className="corner tr" /><span className="corner bl" /><span className="corner br" />
-        <h2 className="panel-title">{title}</h2>
+      <div className="modal card" role="dialog" aria-modal="true" aria-label={title} ref={ref} onMouseDown={(e) => e.stopPropagation()}>
+        
+        <h2 className="card-title">{title}</h2>
         <div className="modal-body">{children}</div>
         <div className="modal-foot">{footer}</div>
       </div>
