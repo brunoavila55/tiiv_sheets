@@ -42,6 +42,7 @@ func (a *API) Routes(mux *http.ServeMux) {
 	p("POST /api/convert", a.convert)
 	p("GET /api/conversions", a.list)
 	p("POST /api/conversions/import", a.importCSV)
+	p("POST /api/conversions/new", a.newCSV)
 	p("GET /api/conversions/zip", a.zip)
 	p("GET /api/conversions/{id}", a.get)
 	p("PUT /api/conversions/{id}", a.update)
@@ -413,4 +414,26 @@ func (a *API) zip(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(f, c.CSV)
 	}
 	_ = zw.Close()
+}
+
+// newCSV cria um CSV vazio (cabeçalho do chatbot) para preencher no editor.
+func (a *API) newCSV(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Name string `json:"name"`
+	}
+	_ = json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&body)
+	now := time.Now().In(a.Loc)
+	base := "NewLife_Lista_" + now.Format("02-01-2006")
+	if strings.TrimSpace(body.Name) != "" {
+		base = naming.Sanitize(body.Name)
+	}
+	c := &store.Conversion{
+		Kind: "avulso", SourceName: "criado no editor", ReferenceDate: now.Format("2006-01-02"),
+		ExtraField: "-", RowCount: 0, CSV: string(convert.WriteTable(convert.HeaderParam, nil)),
+	}
+	if err := a.Store.Create(r.Context(), c, base); err != nil {
+		a.internal(w, err)
+		return
+	}
+	writeJSON(w, 200, map[string]any{"conversion": c})
 }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, download, formatDate, formatDateTime, KIND_LABEL, normalizePhone, PHONE_RE, type Conversion } from '../api'
-import { ArrowLeft, CopyMinus, Download, Plus, Save, Search, Trash2, Wand2 } from 'lucide-react'
+import { ArrowLeft, FilePlus2, CopyMinus, Download, Plus, Save, Search, Trash2, Wand2 } from 'lucide-react'
 import { DropZone } from '../components/DropZone'
 import { PageTitle, Panel } from '../components/UI'
 import { useToast } from '../components/Toast'
@@ -27,6 +27,19 @@ function EditorHome() {
   const [files, setFiles] = useState<File[]>([])
   const [recent, setRecent] = useState<Conversion[]>([])
   const [busy, setBusy] = useState(false)
+  const [newName, setNewName] = useState('')
+
+  const create = async () => {
+    setBusy(true)
+    try {
+      const { conversion } = await api.createCSV(newName)
+      navigate(`/editor/${conversion.id}`)
+    } catch (e) {
+      toast((e as Error).message, 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
 
   useEffect(() => {
     api.list().then((r) => setRecent(r.items.slice(0, 8))).catch(() => {})
@@ -50,6 +63,15 @@ function EditorHome() {
       <PageTitle title="Editor de CSV">
         Ajuste contatos antes de enviar: corrija telefones, remova linhas, troque nomes.
       </PageTitle>
+      <Panel title="Criar um CSV novo" subtitle="Começa vazio, já no formato do chatbot: Número de telefone; Dados extras; Parâmetro 1">
+        <div className="create-row">
+          <div className="suffix-input">
+            <input placeholder="Nome do arquivo (opcional)" value={newName} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && void create()} />
+            <span>.csv</span>
+          </div>
+          <button className="btn btn-primary" disabled={busy} onClick={() => void create()}><FilePlus2 size={16} /> Criar CSV</button>
+        </div>
+      </Panel>
       <div className="steps">
         <Panel title="Abrir um CSV do computador" subtitle="Qualquer CSV separado por ; ou ,">
           <DropZone files={files} onChange={setFiles} accept=".csv,.txt" multiple={false} hint="um arquivo .csv" />
@@ -97,7 +119,7 @@ function EditorGrid({ id }: { id: number }) {
     api.get(id).then((r) => {
       setConv(r.conversion)
       setHeader(r.header)
-      setRows(r.rows.map((c) => mk(c)))
+      setRows(r.rows.length ? r.rows.map((c) => mk(c)) : [mk(r.header.map(() => ''))])
       setName(r.conversion.file_name.replace(/\.csv$/, ''))
     }).catch((e) => setError(e.message))
   }, [id])

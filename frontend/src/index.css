@@ -387,3 +387,5 @@ td.cell-dup { background: var(--amber-50) !important; box-shadow: inset 3px 0 0 
 .card-title .filters { font-size: 15px; font-weight: 400; letter-spacing: 0; }
 .name-edit input { flex: 0 1 auto; field-sizing: content; max-width: 100%; }
 .cta-row .btn-lg:disabled { box-shadow: none; }
+.create-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.create-row .suffix-input { flex: 1; min-width: 240px; }

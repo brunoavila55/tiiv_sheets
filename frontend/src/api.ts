@@ -93,6 +93,9 @@ export const api = {
     return request<{ conversion: Conversion }>('/api/conversions/import', { method: 'POST', body: fd })
   },
 
+  createCSV: (name: string) =>
+    request<{ conversion: Conversion }>('/api/conversions/new', json('POST', { name })),
+
   downloadUrl: (id: number) => `/api/conversions/${id}/download`,
   zipUrl: (ids: number[]) => `/api/conversions/zip?ids=${ids.join(',')}`,
 }
