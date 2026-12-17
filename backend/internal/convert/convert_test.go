@@ -50,10 +50,10 @@ func TestConvertXLSX(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []Row{
-		{"5554997064089", "Fulano"},
-		{"5553997060159", "Maria"},
-		{"5554991630712", "So"},
-		{"5511954604505", "Jece"},
+		{Phone: "5554997064089", Extra: "Fulano"},
+		{Phone: "5553997060159", Extra: "Maria"},
+		{Phone: "5554991630712", Extra: "So"},
+		{Phone: "5511954604505", Extra: "Jece"},
 	}
 	if len(res.Rows) != len(want) {
 		t.Fatalf("rows = %+v", res.Rows)
@@ -85,7 +85,7 @@ func TestOutputMatchesModel(t *testing.T) {
 	if !bytes.Equal(out, model) {
 		t.Fatalf("cabeçalho difere do model.csv:\n%q\n%q", out, model)
 	}
-	got := string(WriteCSV([]Row{{"5554997064089", "Alisson"}}))
+	got := string(WriteCSV([]Row{{Phone: "5554997064089", Extra: "Alisson"}}))
 	if got != "Número de telefone;Dados extras\r\n5554997064089;Alisson\r\n" {
 		t.Fatalf("got %q", got)
 	}
@@ -136,5 +136,13 @@ func TestReadCSVLatin1(t *testing.T) {
 	res, err := Convert(tbl, Options{})
 	if err != nil || len(res.Rows) != 1 || res.Rows[0].Extra != "José" {
 		t.Fatalf("%+v %v", res, err)
+	}
+}
+
+func TestParamOutput(t *testing.T) {
+	got := string(WriteCSVParam(AsParam([]Row{{Phone: "5555999572116", Extra: "Bruno"}})))
+	want := "Número de telefone;Dados extras;Parâmetro 1\r\n5555999572116;;Bruno\r\n"
+	if got != want {
+		t.Fatalf("got %q", got)
 	}
 }

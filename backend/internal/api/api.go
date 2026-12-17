@@ -192,16 +192,23 @@ func (a *API) convertOne(r *http.Request, name string, read func() ([]byte, erro
 	if ref.IsZero() {
 		ref = now
 	}
+	// Aniversário: o template usa {{customer_name}} → valor vai em "Parâmetro 1".
+	rows := res.Rows
+	csvData := convert.WriteCSV(rows)
+	if kind == "aniversario" {
+		rows = convert.AsParam(rows)
+		csvData = convert.WriteCSVParam(rows)
+	}
 	c := &store.Conversion{
 		Kind: kind, SourceName: filepath.Base(name), ReferenceDate: ref.Format("2006-01-02"),
-		ExtraField: string(extra), RowCount: len(res.Rows), Skipped: res.Skipped,
-		CSV: string(convert.WriteCSV(res.Rows)),
+		ExtraField: string(extra), RowCount: len(rows), Skipped: res.Skipped,
+		CSV: string(csvData),
 	}
 	if err := a.Store.Create(r.Context(), c, naming.Base(kind, ref)); err != nil {
 		log.Printf("salvar conversão: %v", err)
 		return nil, errors.New("erro ao salvar a conversão")
 	}
-	prev := res.Rows
+	prev := rows
 	if len(prev) > 5 {
 		prev = prev[:5]
 	}

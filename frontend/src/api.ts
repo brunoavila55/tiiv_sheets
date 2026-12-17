@@ -24,7 +24,7 @@ export interface FileResult {
   source_name: string
   error?: string
   conversion?: Conversion
-  preview?: { phone: string; extra: string }[]
+  preview?: { phone: string; extra: string; param?: string }[]
 }
 
 export class ApiError extends Error {

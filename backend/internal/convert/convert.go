@@ -26,6 +26,9 @@ import (
 // Header é o cabeçalho exato do model.csv.
 var Header = []string{"Número de telefone", "Dados extras"}
 
+// HeaderParam é o cabeçalho dos templates com variável ({{customer_name}}), ex.: aniversário.
+var HeaderParam = []string{"Número de telefone", "Dados extras", "Parâmetro 1"}
+
 // Extra define o que vai para a coluna "Dados extras".
 type Extra string
 
@@ -48,6 +51,7 @@ func ParseExtra(s string) Extra {
 type Row struct {
 	Phone string `json:"phone"`
 	Extra string `json:"extra"`
+	Param string `json:"param,omitempty"`
 }
 
 // Skipped descreve uma linha ignorada.
@@ -393,6 +397,29 @@ func WriteCSV(rows []Row) []byte {
 	_ = w.Write(Header)
 	for _, r := range rows {
 		_ = w.Write([]string{strings.TrimSpace(r.Phone), strings.TrimSpace(r.Extra)})
+	}
+	w.Flush()
+	return b.Bytes()
+}
+
+// AsParam move o valor de "Dados extras" para "Parâmetro 1" (variável do template).
+func AsParam(rows []Row) []Row {
+	out := make([]Row, len(rows))
+	for i, r := range rows {
+		out[i] = Row{Phone: r.Phone, Param: r.Extra}
+	}
+	return out
+}
+
+// WriteCSVParam gera "Número de telefone;Dados extras;Parâmetro 1" (Dados extras vazio).
+func WriteCSVParam(rows []Row) []byte {
+	var b bytes.Buffer
+	w := csv.NewWriter(&b)
+	w.Comma = ';'
+	w.UseCRLF = true
+	_ = w.Write(HeaderParam)
+	for _, r := range rows {
+		_ = w.Write([]string{strings.TrimSpace(r.Phone), strings.TrimSpace(r.Extra), strings.TrimSpace(r.Param)})
 	}
 	w.Flush()
 	return b.Bytes()

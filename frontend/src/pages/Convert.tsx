@@ -77,7 +77,7 @@ export default function ConvertPage() {
             <summary>Opções avançadas</summary>
             <div className="adv-grid">
               <label className="field">
-                <span>Coluna “Dados extras”</span>
+                <span>{kind === 'aniversario' ? 'Coluna “Parâmetro 1” (nome no template)' : 'Coluna “Dados extras”'}</span>
                 <select value={extra} onChange={(e) => setExtra(e.target.value as Extra)}>
                   {EXTRAS.map((x) => (
                     <option key={x.value} value={x.value}>{x.label} (ex.: {x.hint})</option>
@@ -133,8 +133,8 @@ export default function ConvertPage() {
                     </div>
                     {r.preview && r.preview.length > 0 && (
                       <table className="mini-table">
-                        <thead><tr><th>Número de telefone</th><th>Dados extras</th></tr></thead>
-                        <tbody>{r.preview.map((p, j) => <tr key={j}><td>{p.phone}</td><td>{p.extra}</td></tr>)}</tbody>
+                        <thead><tr><th>Número de telefone</th><th>Dados extras</th>{r.conversion.kind === 'aniversario' && <th>Parâmetro 1</th>}</tr></thead>
+                        <tbody>{r.preview.map((p, j) => <tr key={j}><td>{p.phone}</td><td>{p.extra}</td>{r.conversion!.kind === 'aniversario' && <td>{p.param}</td>}</tr>)}</tbody>
                       </table>
                     )}
                     {openSkipped === i && (
